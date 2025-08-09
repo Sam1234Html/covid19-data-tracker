@@ -1,0 +1,37 @@
+import requests
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Fetch COVID-19 data from API
+url = "https://disease.sh/v3/covid-19/countries"
+response = requests.get(url)
+
+if response.status_code != 200:
+    print("Error fetching data:", response.status_code)
+    exit()
+
+data = response.json()
+
+# 2. Convert to DataFrame
+df = pd.DataFrame(data)
+
+# Select relevant columns
+df = df[["country", "cases", "todayCases", "deaths", "todayDeaths", "recovered", "active"]]
+
+# Sort by total cases
+df_sorted = df.sort_values(by="cases", ascending=False)
+
+# Display top 10 countries
+print("\nTop 10 countries by total cases:\n")
+print(df_sorted.head(10))
+
+# 3. Visualization - Top 10 cases bar chart
+top10 = df_sorted.head(10)
+plt.figure(figsize=(10, 6))
+plt.bar(top10["country"], top10["cases"], color="skyblue")
+plt.xticks(rotation=45)
+plt.title("Top 10 Countries by COVID-19 Cases")
+plt.xlabel("Country")
+plt.ylabel("Total Cases")
+plt.tight_layout()
+plt.show()
